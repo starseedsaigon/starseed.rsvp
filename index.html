@@ -317,9 +317,18 @@ section:not(.space):not(.scene):not(.first)::before { width: max(56px, calc(var(
 .kick { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); margin: 0 0 18px; font-weight: 500; }
 @media (max-width: 760px) { .bar { padding-block: 32px 0; height: 60px; } .stick { padding-top: clamp(100px, 13vh, 124px); } .stick2 .invite { top: clamp(126px, 17vh, 170px); } }
 
-.endfig { position: relative; display: flex; justify-content: center; margin-top: 10px; padding-bottom: 20px; pointer-events: none; }
-.endfig::before { content: ''; position: absolute; left: 50%; top: 40%; width: min(120%, 760px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,190,130,.35), rgba(207,100,38,0) 65%); }
-.endfig img { position: relative; width: min(78%, 460px); height: auto; opacity: .92; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%); }
+
+.cardwrap { position: relative; }
+.cardwrap > .card { position: relative; z-index: 1; }
+.endfig { position: absolute; z-index: 0; left: 50%; top: -90px; width: min(96%, 560px); transform: translateX(-50%); pointer-events: none; }
+.endfig::before { content: ''; position: absolute; left: 50%; top: 42%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,190,130,.4), rgba(207,100,38,0) 65%); }
+.endfig img { position: relative; display: block; width: 100%; height: auto; opacity: .85; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%); }
+
+.cardwrap > .card { backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px); background: linear-gradient(160deg, rgba(70,38,22,.16), rgba(22,13,9,.34)); }
+.endfig { top: -150px; width: min(104%, 600px); } .endfig img { opacity: 1; }
+
+.endfig { top: -96px; } .cardwrap .note, .cardwrap label, .cardwrap .full-box h3, .cardwrap .full-box p { text-shadow: 0 0 14px rgba(14,9,6,.95), 0 0 5px rgba(14,9,6,.85); }
+.brand { cursor: pointer; } .mini.show { pointer-events: auto; }
 </style>
 
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -425,8 +434,8 @@ section:not(.space):not(.scene):not(.first)::before { width: max(56px, calc(var(
   <section id="rsvp">
     <h2 class="h2" data-i="h_rsvp">Save your place</h2>
     <p class="spots" id="spots"></p>
+    <div class="cardwrap"><div class="endfig" aria-hidden="true"><img id="endimg" alt="" width="760" height="943"></div>
     <div class="card">
-      <div class="full-box" id="fullBox" hidden><h3 id="fullT"></h3><p id="fullP"></p><div class="row"><a class="btn" id="fullB" href="#"></a><a class="btn ghost" id="fullW" href="#" target="_blank" rel="noopener"></a></div></div>
       <div id="formWrap">
         <p class="note" data-i="note">We share the address on WhatsApp, so we need your number. Your details are used only to send the address and updates about Starseed.</p>
         <form id="rsvp-form" novalidate>
@@ -445,7 +454,7 @@ section:not(.space):not(.scene):not(.first)::before { width: max(56px, calc(var(
         <p id="doneText"></p>
         <div class="row"><a class="btn wa" id="waLink" href="#" target="_blank" rel="noopener" data-i="wa">Say hello on WhatsApp</a><button class="btn ghost" id="again" type="button" data-i="again">Change my details</button></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
   <footer>
@@ -453,7 +462,6 @@ section:not(.space):not(.scene):not(.first)::before { width: max(56px, calc(var(
     <div><b>WhatsApp</b><div class="copy"><code id="wnum">+84 344434054</code><button type="button" data-copy="wnum" data-i="copy">Copy</button></div></div>
     <div><b data-i="f_follow">Follow</b><span><a class="ig" href="https://www.instagram.com/orienthao/" target="_blank" rel="noopener">@orienthao</a> &nbsp; <a class="ig" href="https://www.instagram.com/meej.world/" target="_blank" rel="noopener">@meej.world</a></span></div>
   </footer>
-  <div class="endfig" aria-hidden="true"><img id="endimg" alt="" width="760" height="943"></div>
 </div>
 
 <script>
@@ -545,29 +553,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => (o && o[k] != null ? o[k] : m));
 
 
-const CAP = 30; let taken = null, myN = 0, myId = null;
-function renderSpots() {
-  const d = T[lang], sp = $('spots'), left = taken == null ? null : Math.max(0, CAP - taken);
-  const full = left === 0 && !myN;
-  $('fullBox').hidden = !full;
-  $('fullT').textContent = d.full_t; $('fullP').textContent = fmt(d.full_p, { t: CAP });
-  $('fullB').textContent = d.full_b; $('fullB').href = 'mailto:starseed.saigon@gmail.com?subject=' + encodeURIComponent(d.wl_sub);
-  $('fullW').textContent = d.full_w; $('fullW').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(d.wl_msg);
-  if (full) { $('formWrap').hidden = true; $('done').classList.remove('show'); sp.textContent = ''; sp.classList.remove('low'); return; }
-  if (!last) $('formWrap').hidden = false;
-  if (left == null) { sp.classList.remove('low'); sp.textContent = fmt(d.sp_cap, { t: CAP }); return; }
-  sp.classList.toggle('low', left <= 8);
-  sp.innerHTML = '<b>' + left + '</b>' + fmt(left === 1 ? d.sp_one : d.sp_left, { t: CAP });
-  const room = left + myN;
-  document.querySelectorAll('#guests option').forEach((o) => { o.disabled = Number(o.value) > Math.max(1, room); });
-}
-async function loadSpots() {
-  try {
-    const r = await fetch('/api/spots', { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); taken = Number(j.taken) || 0; renderSpots();
-  } catch (e) {}
-}
-loadSpots(); setInterval(() => { if (!document.hidden) loadSpots(); }, 20000);
+function renderSpots() { $('spots').textContent = fmt(T[lang].sp_cap, { t: 30 }); }
 function apply() {
   const d = T[lang];
   document.documentElement.lang = lang;
@@ -751,7 +737,7 @@ setInterval(() => { if (!document.hidden) tick(); }, 1000);
       const len = Math.max(0, (dy - sy) * ease(clamp((dp - .12) / .5))), bo = clamp(dp * 4) * (1 - clamp((dp - .78) / .22));
       beam.style.left = sx + 'px'; beam.style.top = sy + 'px'; beam.style.height = len.toFixed(1) + 'px'; beam.style.opacity = (dp > 0 && dp < 1 ? bo : 0).toFixed(3);
     }
-    const v = ease(clamp((p - .84) / .15)); skyrect.setAttribute('y', GY - SKH * v - 2); skyrect.setAttribute('height', SKH * v + 2); skyimg.style.opacity = v > 0 ? .35 + .65 * v : 0;
+    const v = ease(clamp((p - .84) / .15)); skyrect.setAttribute('y', GY - SKH * v - 2); skyrect.setAttribute('height', SKH * v + 2); skyimg.style.opacity = v > 0 ? .35 + .65 * v : 0; { const ev = ease(v), cr = city.getBoundingClientRect(), cy = cr.top + cr.height / 2 - (city.__ty || 0), ty = (innerHeight / 2 - cy) * ev; city.__ty = ty; const sc = 1 + (innerWidth < 760 ? .24 : .5) * ev, fo = 1 - clamp(v * 2.6); city.style.opacity = clamp((sec.getBoundingClientRect().bottom - innerHeight * .3) / (innerHeight * .5)).toFixed(3); city.style.transform = ev > 0 ? 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')' : ''; const hd = sec.querySelector('.sc-head'), md = sec.querySelector('.sc-mid'); if (hd) hd.style.opacity = fo.toFixed(3); if (md) md.style.opacity = fo.toFixed(3); }
   }
   window.__sceneRefresh = () => { nodes.forEach((n) => { if (n.lv) n.x.textContent = lang === 'vi' ? n.lv : n.l; }); setCap(Math.max(0, curIdx)); };
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setCap(0); upd();
@@ -923,14 +909,7 @@ form.addEventListener('submit', async (ev) => {
   const cs = $('consent').checked; setErr('consent', cs ? '' : 'e_consent'); if (!cs) ok = false;
   if (!ok) return;
   $('e_form').textContent = ''; const btn = $('submit'); btn.disabled = true; btn.textContent = T[lang].sending;
-  let saved = false;
-  try {
-    const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, phone: '+' + digits, guests: Number(guests), extra, lang }) });
-    const j = await r.json().catch(() => ({}));
-    if (j.full) { taken = CAP; myN = 0; btn.disabled = false; btn.textContent = T[lang].submit; renderSpots(); return; }
-    if (j.over) { btn.disabled = false; btn.textContent = T[lang].submit; $('e_form').textContent = fmt(T[lang].over, { n: j.left }); taken = CAP - j.left; renderSpots(); return; }
-    if (r.ok && j.ok) { saved = true; myN = Number(guests); taken = j.taken; try { localStorage.setItem('starseed-rsvp', '1'); } catch (e) {} renderSpots(); }
-  } catch (e) { saved = false; }
+  const saved = false; // no server: the details go to WhatsApp, prefilled
   btn.disabled = false; btn.textContent = T[lang].submit;
   last = { name, email, phone: phone.startsWith('+') ? phone : '+' + digits, guests, extra, saved };
   showDone(saved);
@@ -938,6 +917,8 @@ form.addEventListener('submit', async (ev) => {
 apply();
 
 (function(){ const f = document.getElementById('fig'), e = document.getElementById('endimg'); if (f && e) e.src = f.src; })();
+
+(function(){ const br = document.querySelector('.brand'); if (!br) return; br.setAttribute('role', 'link'); br.setAttribute('tabindex', '0'); br.setAttribute('aria-label', 'Back to top'); const up = () => window.scrollTo({ top: 0, behavior: 'smooth' }); br.addEventListener('click', up); br.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } }); })();
 </script>
 </body>
 </html>
